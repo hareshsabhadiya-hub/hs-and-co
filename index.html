@@ -613,32 +613,27 @@
         </div>
     </section>
 
-    <!-- Compact official tax updates section -->
-    <section id="tax-updates" class="py-9 bg-brand-darkbg border-b border-slate-800">
+    <!-- Compact live official tax updates -->
+    <section id="tax-updates" class="py-8 bg-brand-darkbg border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                 <div>
                     <h2 class="text-xl font-bold text-white">Latest Tax Updates</h2>
-                    <p class="text-xs text-slate-400 mt-1">Quick access to official Income Tax and GST announcements</p>
+                    <p class="text-xs text-slate-400 mt-1">Latest circulars, notifications and GST announcements</p>
                 </div>
-                <span class="text-[10px] uppercase tracking-wider font-bold text-brand-lightgreen">Official Government Sources</span>
+                <span id="taxUpdatesStatus" class="text-[10px] uppercase tracking-wider font-bold text-brand-lightgreen">Official Government Sources</span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-slate-800 py-3">
-                <a href="https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-slate-200 hover:text-brand-lightgreen transition-colors">
-                    <i class="fa-solid fa-file-lines text-brand-green"></i>
-                    Income Tax Circulars
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500"></i>
-                </a>
-                <a href="https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-slate-200 hover:text-brand-lightgreen transition-colors">
-                    <i class="fa-solid fa-bell text-brand-green"></i>
-                    Income Tax Notifications
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500"></i>
-                </a>
-                <a href="https://www.gst.gov.in/newsandupdates" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-slate-200 hover:text-brand-lightgreen transition-colors">
-                    <i class="fa-solid fa-newspaper text-brand-green"></i>
-                    GST News &amp; Updates
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500"></i>
-                </a>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-slate-800 py-3" role="tablist" aria-label="Tax update categories">
+                <button type="button" data-tax-tab="circulars" role="tab" aria-selected="true" class="text-sm font-semibold text-brand-lightgreen hover:text-white transition-colors">Income Tax Circulars</button>
+                <button type="button" data-tax-tab="notifications" role="tab" aria-selected="false" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">Income Tax Notifications</button>
+                <button type="button" data-tax-tab="gst" role="tab" aria-selected="false" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">GST Updates</button>
+            </div>
+            <div id="taxUpdatesList" class="divide-y divide-slate-800" aria-live="polite">
+                <p class="py-3 text-sm text-slate-400">Loading latest official updates…</p>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <span id="taxUpdatesTimestamp" class="text-[10px] text-slate-500">Feed refreshes automatically</span>
+                <a id="taxUpdatesViewAll" href="https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-brand-lightgreen hover:text-white">View All <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[9px]"></i></a>
             </div>
         </div>
     </section>
@@ -1240,5 +1235,81 @@
             }
         }
     </script>
-</body>
+
+    <script>
+        // Compact live regulatory updates. Feed data is refreshed by GitHub Actions.
+        (function () {
+            const feedUrls = {
+                circulars: "https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss",
+                notifications: "https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss",
+                gst: "https://www.gst.gov.in/newsandupdates"
+            };
+            let currentCategory = "circulars";
+            let feedData = null;
+            const list = document.getElementById("taxUpdatesList");
+            const status = document.getElementById("taxUpdatesStatus");
+            const timestamp = document.getElementById("taxUpdatesTimestamp");
+            const viewAll = document.getElementById("taxUpdatesViewAll");
+
+            function render(category) {
+                currentCategory = category;
+                document.querySelectorAll("[data-tax-tab]").forEach(tab => {
+                    const active = tab.dataset.taxTab === category;
+                    tab.setAttribute("aria-selected", String(active));
+                    tab.classList.toggle("text-brand-lightgreen", active);
+                    tab.classList.toggle("text-slate-400", !active);
+                });
+                viewAll.href = feedUrls[category];
+                const items = feedData && feedData.items && feedData.items[category] ? feedData.items[category].slice(0, 3) : [];
+                list.replaceChildren();
+                if (!items.length) {
+                    const empty = document.createElement("p");
+                    empty.className = "py-3 text-sm text-slate-400";
+                    empty.textContent = "Updates are temporarily unavailable. Please use the official source link.";
+                    list.appendChild(empty);
+                    return;
+                }
+                items.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = "flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 py-2.5";
+                    const title = document.createElement("a");
+                    title.className = "min-w-0 flex-1 text-sm text-slate-200 hover:text-brand-lightgreen transition-colors";
+                    title.href = item.url || feedUrls[category];
+                    title.target = "_blank";
+                    title.rel = "noopener noreferrer";
+                    title.textContent = item.title || "Official update";
+                    const date = document.createElement("span");
+                    date.className = "shrink-0 text-[11px] text-slate-500";
+                    date.textContent = item.date || "";
+                    row.append(title, date);
+                    list.appendChild(row);
+                });
+            }
+
+            document.querySelectorAll("[data-tax-tab]").forEach(tab => {
+                tab.addEventListener("click", () => render(tab.dataset.taxTab));
+            });
+
+            fetch("data/tax-updates.json? t=" + Date.now(), { cache: "no-store" })
+                .then(response => {
+                    if (!response.ok) throw new Error("Feed data not available");
+                    return response.json();
+                })
+                .then(data => {
+                    feedData = data;
+                    const updated = data.updatedAt ? new Date(data.updatedAt) : null;
+                    timestamp.textContent = updated && !Number.isNaN(updated.getTime())
+                        ? "Last refreshed: " + updated.toLocaleString("en-IN")
+                        : "Feed refreshes automatically";
+                    const anySource = data.sources && Object.values(data.sources).some(source => source.ok);
+                    status.textContent = anySource ? "OFFICIAL GOVERNMENT SOURCES" : "SOURCE CONNECTION ISSUE";
+                    render(currentCategory);
+                })
+                .catch(() => {
+                    status.textContent = "OFFICIAL SOURCE LINKS";
+                    render(currentCategory);
+                });
+        })();
+    </script>
+\n</body>
 </html>
