@@ -1,0 +1,32 @@
+name: Refresh official tax updates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    paths:
+      - "scripts/fetch_tax_updates.py"
+      - ".github/workflows/refresh-tax-updates.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Fetch official updates
+        run: python scripts/fetch_tax_updates.py
+      - name: Commit refreshed feed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tax-updates.json
+          git diff --cached --quiet || (git commit -m "Refresh official tax updates" && git push)
