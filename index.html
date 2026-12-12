@@ -884,28 +884,31 @@
                 <div class="lg:col-span-7">
                     <form id="consultationForm" onsubmit="handleFormSubmit(event)" class="bg-brand-slate border border-slate-800 p-8 rounded-3xl shadow-2xl space-y-6">
                         <h3 class="text-xl font-bold text-white border-b border-slate-800 pb-4">Schedule Appointment / Query</h3>
+                        <input type="hidden" name="_subject" value="New Appointment / Query - HS & CO">
+                        <input type="hidden" name="_template" value="table">
+                        <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
                                 <label for="fullName" class="block text-xs font-bold uppercase text-slate-400 mb-2">Full Name *</label>
-                                <input type="text" id="fullName" required placeholder="e.g. Rajesh Shah" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
+                                <input type="text" id="fullName" name="name" required placeholder="e.g. Rajesh Shah" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
                             </div>
 
                             <div>
                                 <label for="phoneNumber" class="block text-xs font-bold uppercase text-slate-400 mb-2">Mobile Number *</label>
-                                <input type="tel" id="phoneNumber" required placeholder="+91 9876543210" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
+                                <input type="tel" id="phoneNumber" name="phone" required placeholder="+91 9876543210" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
                                 <label for="emailAddr" class="block text-xs font-bold uppercase text-slate-400 mb-2">Email Address *</label>
-                                <input type="email" id="emailAddr" required placeholder="rajesh@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
+                                <input type="email" id="emailAddr" name="email" required placeholder="rajesh@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
                             </div>
 
                             <div>
                                 <label for="serviceType" class="block text-xs font-bold uppercase text-slate-400 mb-2">Required Service *</label>
-                                <select id="serviceType" required class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
+                                <select id="serviceType" name="service" required class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green">
                                     <option value="ITR Filings">Income Tax Return (ITR)</option>
                                     <option value="GST Filings">GST Filings & Advisory</option>
                                     <option value="Bookkeeping">Bookkeeping & Payroll</option>
@@ -917,7 +920,7 @@
 
                         <div>
                             <label for="userMessage" class="block text-xs font-bold uppercase text-slate-400 mb-2">Brief details about your query</label>
-                            <textarea id="userMessage" rows="3" placeholder="Mention turnover details, GST queries, or ITR filing requirements..." class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green"></textarea>
+                            <textarea id="userMessage" name="message" rows="3" placeholder="Mention turnover details, GST queries, or ITR filing requirements..." class="w-full px-4 py-3 rounded-xl border border-slate-700 bg-brand-navy text-white focus:outline-none focus:border-brand-green"></textarea>
                         </div>
 
                         <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-brand-green to-emerald-600 hover:opacity-90 text-white font-extrabold transition-all shadow-lg text-center">
@@ -1173,19 +1176,38 @@
             }
         }
 
-        function handleFormSubmit(event) {
+        async function handleFormSubmit(event) {
             event.preventDefault();
+            const form = document.getElementById('consultationForm');
             const statusDiv = document.getElementById('formStatus');
-            const name = document.getElementById('fullName').value;
-
-            statusDiv.classList.remove('hidden', 'bg-red-950', 'text-red-300');
-            statusDiv.classList.add('bg-emerald-950', 'text-emerald-300', 'border', 'border-emerald-800');
-            statusDiv.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> Thank you ${name}! Your request has been received. A specialist at <strong>HS & CO</strong> will reach out to you shortly.`;
-
-            document.getElementById('consultationForm').reset();
-            setTimeout(() => {
-                statusDiv.classList.add('hidden');
-            }, 7000);
+            const submitButton = form.querySelector('button[type="submit"]');
+            const name = document.getElementById('fullName').value.trim();
+            statusDiv.className = 'p-4 rounded-xl text-center text-sm font-bold border bg-brand-navy border-slate-700 text-slate-300';
+            statusDiv.textContent = 'Sending your request...';
+            submitButton.disabled = true;
+            submitButton.classList.add('opacity-60', 'cursor-not-allowed');
+            try {
+                const payload = Object.fromEntries(new FormData(form).entries());
+                payload._replyto = payload.email;
+                const response = await fetch('https://formsubmit.co/ajax/info@hsandco.in', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (!response.ok || String(result.success) !== 'true') {
+                    throw new Error(result.message || 'The request could not be sent.');
+                }
+                statusDiv.className = 'p-4 rounded-xl text-center text-sm font-bold border bg-emerald-950 text-emerald-300 border-emerald-800';
+                statusDiv.textContent = 'Thank you ' + name + '! Your request has been submitted. We will contact you shortly.';
+                form.reset();
+            } catch (error) {
+                statusDiv.className = 'p-4 rounded-xl text-center text-sm font-bold border bg-red-950 text-red-300 border-red-800';
+                statusDiv.textContent = 'We could not submit your request. Please try again or email info@hsandco.in directly. ' + error.message;
+            } finally {
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
         }
     </script>
 </body>
