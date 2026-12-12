@@ -293,10 +293,10 @@
 
     
         /* Upcoming compliance popup */
-        .compliance-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(5px); }
+        .compliance-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, .20); backdrop-filter: blur(5px); }
         .compliance-modal { width: 100%; max-width: 720px; max-height: none; overflow: visible; background: #071326; border: 1px solid #334155; border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
-        #compliancePopupItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        #compliancePopupItems > div { padding: 10px; }
+        #compliancePopupItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; }
+        #compliancePopupItems > div { padding: 10px; height: 100%; }
         @media (max-width: 560px) {
             .compliance-modal-backdrop { align-items: center; padding: 12px; }
             .compliance-modal { max-width: 100%; }
@@ -1302,14 +1302,14 @@
             <div class="p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <div class="flex items-center gap-3">
-                        <img src="Logo1.PNG" alt="HS AND CO Logo" class="h-10 w-auto max-w-[190px] object-contain" onerror="this.style.display='none';">
+                        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center"><img src="/Logo1.PNG" alt="HS AND CO Logo" class="h-10 w-auto max-w-[210px] object-contain" onerror="this.style.display='none';"></div>
                     </div>
                     <button type="button" id="compliancePopupClose" aria-label="Close reminder" class="w-12 h-12 rounded-xl flex items-center justify-center text-red-500 hover:text-red-400 hover:bg-red-950/50 transition-colors" style="font-size:2rem; line-height:1;"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="border-t border-slate-800 pt-4">
                     <h2 id="compliancePopupTitle" class="text-xl font-black text-white">Upcoming Compliance</h2>
                     <p id="compliancePopupDescription" class="text-xs text-slate-400 mt-1">Deadlines approaching in the next 7 days</p>
-                    <div id="compliancePopupItems" class="mt-4 space-y-3"></div>
+                    <div id="compliancePopupItems" class="mt-4"></div>
                     <p id="compliancePopupEmpty" class="hidden text-sm text-slate-400 py-4">No scheduled compliance deadlines in the next 7 days.</p>
                 </div>
             </div>
