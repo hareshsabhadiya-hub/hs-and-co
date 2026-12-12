@@ -1165,7 +1165,7 @@
         initComplianceCalendar();
 
         // Show upcoming statutory reminders once per browser session.
-        (function initCompliancePopup() {
+        document.addEventListener('DOMContentLoaded', function initCompliancePopup() {
             const popup = document.getElementById('compliancePopup');
             if (!popup) return;
             const close = () => {
@@ -1203,7 +1203,7 @@
                 card.append(top, title, sub, status); list.appendChild(card);
             });
             popup.hidden = false;
-        })();
+        });
 
 
         // Mobile Drawer Toggle
