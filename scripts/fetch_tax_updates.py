@@ -29,14 +29,20 @@ def child_text(node, names):
 
 def parse_rss(url):
     root = ET.fromstring(get(url))
-    nodes = root.findall(".//item") or root.findall(".//{*}entry")
+    nodes = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1].lower() in ("item", "entry")]
     items = []
     for node in nodes[:10]:
-        title = clean(child_text(node, ["title", "{*}title"]))
-        link_node = node.find("link")
-        link = (link_node.get("href") if link_node is not None else "") or child_text(node, ["{*}link", "link"])
-        date = child_text(node, ["pubDate", "{*}published", "{*}updated", "{*}date"])
-        description = clean(child_text(node, ["description", "{*}summary", "{*}content"]))
+        fields = {}
+        for child in list(node):
+            fields[child.tag.rsplit("}", 1)[-1].lower()] = child
+        title_node = fields.get("title")
+        title = clean(title_node.text if title_node is not None else "")
+        link_node = fields.get("link")
+        link = ((link_node.get("href") or link_node.text or "") if link_node is not None else "")
+        date_node = next((fields[k] for k in ("pubdate", "published", "updated", "date") if k in fields), None)
+        date = (date_node.text or "").strip() if date_node is not None else ""
+        desc_node = next((fields[k] for k in ("description", "summary", "content") if k in fields), None)
+        description = clean(desc_node.text if desc_node is not None else "")
         if title and link:
             items.append({"title": title, "date": date, "url": link, "description": description})
     return items
