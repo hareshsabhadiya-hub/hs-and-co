@@ -357,10 +357,7 @@
                 <!-- Navigation Links -->
                 <nav class="hidden lg:flex items-center space-x-8 text-sm font-semibold">
                     <a href="#hero" class="text-slate-200 hover:text-brand-lightgreen transition-colors">Overview</a>
-                    <a href="#portal-updates" class="text-slate-200 hover:text-brand-lightgreen transition-colors flex items-center gap-1.5">
-                        <i class="fa-solid fa-rss text-brand-green"></i> Circulars & Amendments
-                    </a>
-                    <a href="#quick-links" class="text-slate-200 hover:text-brand-lightgreen transition-colors flex items-center gap-1.5">
+<a href="#quick-links" class="text-slate-200 hover:text-brand-lightgreen transition-colors flex items-center gap-1.5">
                         <i class="fa-solid fa-link text-brand-green"></i> Quick Links
                     </a>
                     <a href="#services" class="text-slate-200 hover:text-brand-lightgreen transition-colors">Services</a>
@@ -383,31 +380,12 @@
         <!-- Mobile Menu Drawer -->
         <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-800 bg-brand-navy px-4 pt-3 pb-6 space-y-3">
             <a href="#hero" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">Overview</a>
-            <a href="#portal-updates" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">Circulars & Amendments</a>
-            <a href="#quick-links" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">Quick Portal Links</a>
+<a href="#quick-links" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">Quick Portal Links</a>
             <a href="#services" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">Services</a>
             <a href="#about" class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-slate-200 hover:bg-brand-blue/30">About Us</a>
             <a href="#contact" class="mobile-link block w-full text-center px-4 py-2.5 rounded-xl text-white bg-brand-green font-bold shadow-md">Book Consultation</a>
         </div>
     </header>
-
-    <div class="bg-brand-darkbg text-white border-b border-slate-800 py-2.5 overflow-hidden flex items-center shadow-lg relative z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex items-center">
-            <div class="px-3 py-1 bg-gradient-to-r from-emerald-600 to-brand-green rounded-lg text-[11px] font-black uppercase tracking-wider text-white flex items-center gap-2 flex-shrink-0 z-10 shadow-sm mr-3">
-                <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-                UPDATES
-            </div>
-
-            <div class="ticker-wrap text-xs font-medium text-slate-200">
-                <div class="ticker-move" id="tickerContent">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-        </div>
-    </div>
 
     <section id="hero" class="relative pt-10 pb-16 hero-bg text-white overflow-hidden border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -489,10 +467,7 @@
                     </div>
 
                     <div class="pt-3 border-t border-slate-800 flex items-center justify-end">
-                        <a href="#portal-updates" class="text-xs font-bold text-brand-lightgreen hover:underline flex items-center gap-1">
-                            Income Tax Circulars <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                        </a>
-                    </div>
+</div>
                 </div>
 
                 <!-- Card 3: GST Compliances (33.3% Width) -->
@@ -518,62 +493,9 @@
                     </div>
 
                     <div class="pt-3 border-t border-slate-800 flex items-center justify-end">
-                        <a href="#portal-updates" class="text-xs font-bold text-brand-lightgreen hover:underline flex items-center gap-1">
-                            GST Circulars <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                        </a>
-                    </div>
+</div>
                 </div>
 
-            </div>
-        </div>
-    </section>
-
-    <section id="portal-updates" class="py-20 bg-brand-slate text-white relative border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
-                <div>
-                    <span class="text-xs uppercase font-extrabold tracking-widest text-brand-lightgreen bg-brand-navy px-3.5 py-1.5 rounded-lg border border-brand-green/30">Official Repository</span>
-                    <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-white mt-3 whitespace-nowrap">Live Portal Updates & Circulars Feed</h2>
-                    <p class="text-slate-400 text-sm mt-1">Complete historical repository of statutory notifications, circulars, and tax law amendments with direct PDF & circular document redirection.</p>
-                </div>
-
-                <!-- Live Search & Category Filters -->
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative">
-                        <input type="text" id="newsSearch" oninput="filterPortalNews()" placeholder="Search circulars..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-brand-navy border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-brand-green">
-                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3 text-slate-400 text-xs"></i>
-                    </div>
-
-                    <div class="flex items-center gap-2 whitespace-nowrap overflow-x-auto" id="portalFilters">
-                        <button class="portal-filter-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-green text-white transition-all" data-category="all">All</button>
-                        <button class="portal-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-navy text-slate-300 border border-slate-700 hover:border-brand-green transition-all" data-category="incometax">Income Tax</button>
-                        <button class="portal-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-navy text-slate-300 border border-slate-700 hover:border-brand-green transition-all" data-category="gst">GST</button>
-                        <button class="portal-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-navy text-slate-300 border border-slate-700 hover:border-brand-green transition-all" data-category="mca">MCA</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Feed Status Bar -->
-            <div class="mb-6 px-4 py-3 bg-brand-navy border border-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-300">
-                <div class="flex flex-col gap-1.5">
-                    <div class="flex items-center gap-2">
-                        <span id="portalFeedIndicator" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                        <span>Feed Source: <strong class="text-white">Official CBDT & CBIC Government Portals</strong></span>
-                    </div>
-                    <span id="portalFeedStatus" class="text-slate-400">Checking published feed status...</span>
-                    <span id="portalLastSync" class="text-slate-500">Last successful update: Not available yet</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="refreshPortalNews()" class="text-brand-lightgreen hover:underline flex items-center font-bold">
-                        <i class="fa-solid fa-rotate-right mr-1" id="refreshIcon"></i> Reload Feed
-                    </button>
-                </div>
-            </div>
-
-            <!-- Dynamically Populated News Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="newsGrid">
-                <!-- Circular cards injected via JS -->
             </div>
         </div>
     </section>
@@ -1043,8 +965,7 @@
                     <h4 class="font-bold text-white uppercase tracking-wider mb-4">Quick Links</h4>
                     <ul class="space-y-2">
                         <li><a href="#about" class="hover:text-brand-lightgreen transition-colors">About Us</a></li>
-                        <li><a href="#portal-updates" class="hover:text-brand-lightgreen transition-colors">Circulars & Amendments Repository</a></li>
-                        <li><a href="#quick-links" class="hover:text-brand-lightgreen transition-colors">Important Web Portals Hub</a></li>
+<li><a href="#quick-links" class="hover:text-brand-lightgreen transition-colors">Important Web Portals Hub</a></li>
                         <li><a href="#services" class="hover:text-brand-lightgreen transition-colors">Our Services</a></li>
                         <li><a href="#contact" class="hover:text-brand-lightgreen transition-colors">Contact Us</a></li>
                     </ul>
@@ -1251,202 +1172,6 @@
                 selectEl.value = serviceName;
             }
         }
-
-        // Comprehensive Official Circulars & Historical Repository Data
-        // Live data is loaded from the scheduled official-source JSON feed.
-        let portalNewsData = [];
-        let portalFeedMetadata = null;
-
-        // Escape all source-provided text before inserting it into HTML.
-        function escapePortalHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[char]);
-        }
-
-        function formatFeedTimestamp(value) {
-            if (!value) return 'Not available yet';
-            const date = new Date(value);
-            if (Number.isNaN(date.getTime())) return 'Not available yet';
-            return date.toLocaleString('en-IN', {
-                day: '2-digit', month: 'short', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'
-            }) + ' IST';
-        }
-
-        function updatePortalFeedStatus(feed) {
-            const statusEl = document.getElementById('portalFeedStatus');
-            const syncEl = document.getElementById('portalLastSync');
-            const indicator = document.getElementById('portalFeedIndicator');
-            const sources = Object.values(feed?.sources || {});
-            const successful = sources.filter(source => source.status === 'success').length;
-            const stale = sources.filter(source => source.status === 'stale').length;
-            const failed = sources.filter(source => source.status === 'error').length;
-
-            if (statusEl) {
-                if (!sources.length) statusEl.textContent = 'Feed status is not yet available.';
-                else statusEl.textContent = successful + ' source group(s) updated successfully' +
-                    (stale ? ' · ' + stale + ' using last saved data' : '') +
-                    (failed ? ' · ' + failed + ' unavailable' : '') + '.';
-            }
-            if (syncEl) syncEl.textContent = 'Last successful update: ' + formatFeedTimestamp(feed?.lastSuccessfulSync);
-            if (indicator) {
-                indicator.className = 'w-2.5 h-2.5 rounded-full ' +
-                    (successful && !stale && !failed ? 'bg-brand-green animate-pulse' :
-                     successful || stale ? 'bg-amber-400' : 'bg-red-500');
-            }
-        }
-
-        // Reload the latest JSON published by GitHub Actions. This does not
-        // trigger a new government-portal scrape; scheduled workflow handles that.
-        async function loadPortalNews(showMessage = false) {
-            const icon = document.getElementById('refreshIcon');
-            if (icon) icon.classList.add('animate-spin');
-            try {
-                const feedUrl = new URL('data/portal-news.json', window.location.href);
-                feedUrl.searchParams.set('v', Date.now().toString());
-                const response = await fetch(feedUrl.toString(), { cache: 'no-store' });
-                if (!response.ok) throw new Error('Published feed returned HTTP ' + response.status);
-                const feed = await response.json();
-                if (!feed || !Array.isArray(feed.items) || !feed.sources) {
-                    throw new Error('Published feed has an unexpected format');
-                }
-                portalFeedMetadata = feed;
-                portalNewsData = feed.items.filter(item =>
-                    item && typeof item.title === 'string' &&
-                    typeof item.sourceUrl === 'string' &&
-                    /^https:\/\//i.test(item.sourceUrl) &&
-                    ['incometax', 'gst'].includes(item.category)
-                );
-                updatePortalFeedStatus(feed);
-                initTicker();
-                renderNews();
-            } catch (error) {
-                const statusEl = document.getElementById('portalFeedStatus');
-                if (statusEl) statusEl.textContent = 'Unable to load the published feed. ' + error.message;
-                renderNews();
-            } finally {
-                if (icon) icon.classList.remove('animate-spin');
-            }
-        }
-
-        // Populate Top Marquee Ticker from the published official-source feed.
-        function initTicker() {
-            const tickerEl = document.getElementById('tickerContent');
-            if (!tickerEl) return;
-            if (!portalNewsData.length) {
-                tickerEl.textContent = 'Official tax updates will appear after the first successful feed collection.';
-                return;
-            }
-
-            const sorted = [...portalNewsData].sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
-            const tickerHTML = sorted.map(item => {
-                const url = escapePortalHtml(item.sourceUrl);
-                const source = escapePortalHtml(item.source);
-                const title = escapePortalHtml(item.title);
-                const date = escapePortalHtml(item.date);
-                return `
-                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="ticker-item hover:underline group">
-                        <strong class="text-brand-lightgreen">[${source}]:</strong> ${title}
-                        <span class="text-slate-400 ml-1">(${date})</span>
-                        ${item.isPdf ? '<i class="fa-solid fa-file-pdf text-red-400 ml-1 text-[10px]"></i>' : '<i class="fa-solid fa-arrow-up-right-from-square text-brand-green ml-1 text-[10px]"></i>'}
-                    </a>
-                `;
-            }).join(' • ');
-            tickerEl.innerHTML = tickerHTML + ' • ' + tickerHTML;
-        }
-
-        let activeCategoryFilter = 'all';
-
-        // Render Portal Circular Cards using official-feed data only.
-        function renderNews() {
-            const container = document.getElementById('newsGrid');
-            const searchVal = (document.getElementById('newsSearch')?.value || '').toLowerCase();
-            if (!container) return;
-
-            let sortedData = [...portalNewsData].sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
-            let filtered = sortedData;
-
-            if (activeCategoryFilter !== 'all') filtered = filtered.filter(item => item.category === activeCategoryFilter);
-            if (searchVal) {
-                filtered = filtered.filter(item =>
-                    (item.title || '').toLowerCase().includes(searchVal) ||
-                    (item.snippet || '').toLowerCase().includes(searchVal) ||
-                    (item.source || '').toLowerCase().includes(searchVal)
-                );
-            }
-
-            if (filtered.length === 0) {
-                const message = portalNewsData.length
-                    ? 'No official circulars found matching your search term.'
-                    : 'No official updates are available in the published feed yet. Please check back after the next successful source sync.';
-                container.innerHTML = `
-                    <div class="col-span-full py-12 text-center text-slate-400 border border-slate-800 rounded-2xl bg-brand-navy">
-                        <i class="fa-solid fa-file-circle-xmark text-3xl mb-2 text-slate-500"></i>
-                        <p class="text-sm">${message}</p>
-                    </div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(item => {
-                const url = escapePortalHtml(item.sourceUrl);
-                const source = escapePortalHtml(item.source);
-                const date = escapePortalHtml(item.date);
-                const title = escapePortalHtml(item.title);
-                const snippet = escapePortalHtml(item.snippet);
-                const badge = item.category === 'incometax'
-                    ? 'bg-emerald-950 text-emerald-400 border-emerald-800'
-                    : 'bg-blue-950 text-blue-400 border-blue-800';
-                return `
-                <div class="bg-brand-cardbg border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-brand-green/60 transition-all group shadow-md">
-                    <div>
-                        <div class="flex items-center justify-between mb-3 text-xs gap-2">
-                            <span class="px-2.5 py-1 rounded-md border font-mono font-semibold ${badge}">${source}</span>
-                            <span class="text-slate-400 whitespace-nowrap"><i class="fa-regular fa-calendar mr-1"></i> ${date}</span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-brand-lightgreen transition-colors mb-2 leading-snug">
-                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-start gap-1.5">
-                                <span>${title}</span>
-                            </a>
-                        </h3>
-                        <p class="text-slate-400 text-xs leading-relaxed mb-4">${snippet}</p>
-                    </div>
-                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-end text-xs">
-                        <a href="${url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-blue border border-slate-700 hover:border-brand-green text-brand-lightgreen hover:text-white transition-all font-bold flex items-center shadow-sm">
-                            ${item.isPdf ? '<i class="fa-solid fa-file-pdf text-red-400 mr-1.5"></i> Open Circular PDF' : '<i class="fa-solid fa-arrow-up-right-from-square mr-1.5 text-[10px]"></i> View Circular'}
-                        </a>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        // Filter Handlers
-        const portalFilters = document.querySelectorAll('.portal-filter-btn');
-        portalFilters.forEach(btn => {
-            btn.addEventListener('click', () => {
-                portalFilters.forEach(b => {
-                    b.classList.remove('bg-brand-green', 'text-white');
-                    b.classList.add('bg-brand-navy', 'text-slate-300');
-                });
-                btn.classList.add('bg-brand-green', 'text-white');
-                btn.classList.remove('bg-brand-navy', 'text-slate-300');
-
-                activeCategoryFilter = btn.getAttribute('data-category');
-                renderNews();
-            });
-        });
-
-        function filterPortalNews() {
-            renderNews();
-        }
-
-        function refreshPortalNews() {
-            loadPortalNews(true);
-        }
-
-        initTicker();
-        renderNews();
-        loadPortalNews();
 
         function handleFormSubmit(event) {
             event.preventDefault();
