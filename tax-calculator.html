@@ -5,7 +5,7 @@ function schemes(){let e=$('entity').value,personal=['Individual','HUF'].include
 $('entity').addEventListener('change',()=>{schemes();run();});schemes();
 function slab(x,arr){let total=0,rows=[],lo=0;for(let [hi,r] of arr){let a=Math.max(0,Math.min(x,hi)-lo);if(a){rows.push({label:fmt(lo)+' – '+(hi===Infinity?'above':fmt(hi)),amount:a,rate:r,tax:a*r});total+=a*r;}lo=hi;}return {total,rows};}
 function computeIndividual(e,old,ti){
- const age=$('age').value, nonresident=$('resident').value==='no';
+ const age=e==='HUF'?'normal':$('age').value, nonresident=$('resident').value==='no';
  let arr=old?(nonresident?[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]]:age==='super'?[[500000,0],[1000000,.20],[Infinity,.30]]:age==='senior'?[[300000,0],[500000,.05],[1000000,.20],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]]):[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
  let t=slab(ti,arr),rebate=0,notes=[];
  if(e==='Individual'&&!nonresident){
