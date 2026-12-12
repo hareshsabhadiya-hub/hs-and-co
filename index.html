@@ -1194,19 +1194,42 @@
             const list = document.getElementById('compliancePopupItems');
             const empty = document.getElementById('compliancePopupEmpty');
             if (!upcoming.length) { empty.classList.remove('hidden'); }
-            upcoming.forEach(item => {
+            const grouped = upcoming.reduce((groups, item) => {
+                (groups[item.category] ||= []).push(item);
+                return groups;
+            }, {});
+            Object.entries(grouped).forEach(([taxName, items]) => {
                 const card = document.createElement('div');
-                card.className = 'rounded-xl border border-slate-700 bg-slate-800/60 p-3';
-                const top = document.createElement('div'); top.className = 'flex items-center justify-between gap-2';
-                const category = document.createElement('span'); category.className = 'text-xs font-bold text-slate-200'; category.textContent = item.category;
-                const date = document.createElement('span'); date.className = 'text-xs font-extrabold text-amber-300';
-                date.textContent = item.due.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }).toUpperCase();
-                top.append(category, date);
-                const title = document.createElement('p'); title.className = 'text-sm font-semibold text-white mt-2'; title.textContent = item.title;
-                const sub = document.createElement('p'); sub.className = 'text-xs text-slate-400 mt-1'; sub.textContent = item.sub;
-                const status = document.createElement('p'); status.className = 'text-xs font-bold text-amber-300 mt-2';
-                status.textContent = item.days === 0 ? 'DUE TODAY' : item.days === 1 ? 'DUE TOMORROW' : 'DUE IN ' + item.days + ' DAYS';
-                card.append(top, title, sub, status); list.appendChild(card);
+                card.className = 'rounded-xl border border-slate-700 bg-slate-800/60 p-4';
+                const heading = document.createElement('p');
+                heading.className = 'text-sm font-extrabold text-emerald-300 mb-3';
+                heading.textContent = taxName;
+                card.appendChild(heading);
+                const byDate = items.reduce((dates, item) => {
+                    const key = item.due.toISOString().slice(0, 10);
+                    (dates[key] ||= []).push(item);
+                    return dates;
+                }, {});
+                Object.values(byDate).forEach(dateItems => {
+                    const row = document.createElement('div');
+                    row.className = 'border-t border-slate-700 pt-2 mt-2 first:border-0 first:pt-0 first:mt-0';
+                    const due = dateItems[0];
+                    const date = document.createElement('span');
+                    date.className = 'text-xs font-extrabold text-amber-300';
+                    date.textContent = due.due.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }).toUpperCase();
+                    const status = document.createElement('span');
+                    status.className = 'text-xs font-bold text-amber-300 ml-2';
+                    status.textContent = due.days === 0 ? 'DUE TODAY' : due.days === 1 ? 'DUE TOMORROW' : 'DUE IN ' + due.days + ' DAYS';
+                    const names = document.createElement('p');
+                    names.className = 'text-sm font-semibold text-white mt-1';
+                    names.textContent = dateItems.map(item => item.title).join(' / ');
+                    const details = document.createElement('p');
+                    details.className = 'text-xs text-slate-400 mt-1';
+                    details.textContent = [...new Set(dateItems.map(item => item.sub))].join(' · ');
+                    row.append(date, status, names, details);
+                    card.appendChild(row);
+                });
+                list.appendChild(card);
             });
             popup.hidden = false;
         });
@@ -1279,8 +1302,7 @@
             <div class="p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-950 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
-                        <div><p class="text-white font-bold">HS &amp; CO</p><p class="text-xs text-slate-400">Compliance reminder</p></div>
+                        <img src="Logo1.PNG" alt="HS AND CO Logo" class="h-10 w-auto max-w-[190px] object-contain" onerror="this.style.display='none';">
                     </div>
                     <button type="button" id="compliancePopupClose" aria-label="Close reminder" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
                 </div>
@@ -1289,9 +1311,6 @@
                     <p id="compliancePopupDescription" class="text-xs text-slate-400 mt-1">Deadlines approaching in the next 7 days</p>
                     <div id="compliancePopupItems" class="mt-4 space-y-3"></div>
                     <p id="compliancePopupEmpty" class="hidden text-sm text-slate-400 py-4">No scheduled compliance deadlines in the next 7 days.</p>
-                    <div class="mt-5 pt-4 border-t border-slate-800">
-                        <a href="#quick-links" id="compliancePopupCalendar" class="text-xs font-bold text-emerald-300 hover:text-white">View compliance calendar <i class="fa-solid fa-arrow-right ml-1"></i></a>
-                    </div>
                 </div>
             </div>
         </section>
