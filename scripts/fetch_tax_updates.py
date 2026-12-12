@@ -26,9 +26,9 @@ def clean(value):
 def parse_rss(url):
     root = ET.fromstring(get(url))
     items = []
-    for item in root.findall(".//item")[:10]:
+    for item in root.findall(".//item")[:10] or root.findall(".//{*}entry")[:10]:
         title = clean(item.findtext("title"))
-        link = (item.findtext("link") or "").strip()
+        link_node = item.find("link")\n        link = ((link_node.get("href") if link_node is not None else "") or item.findtext("link") or "").strip()
         date = (item.findtext("pubDate") or "").strip()
         description = clean(item.findtext("description"))
         if title and link:
