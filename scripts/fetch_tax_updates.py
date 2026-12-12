@@ -5,10 +5,10 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-HEADERS = {"User-Agent": "HSandCO-TaxUpdates/1.0 (+https://hsandco.in)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36", "Accept": "application/rss+xml, application/xml, text/xml, text/html, */*", "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.incometaxindia.gov.in/"}
 FEEDS = {
-    "circulars": "https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss",
-    "notifications": "https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss",
+    "circulars": "https://www.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss",
+    "notifications": "https://www.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss",
 }
 GST_NEWS_URL = "https://selfservice.gstsystem.in/?TB_iframe=true&height=512.1&width=921.6"
 
@@ -54,7 +54,7 @@ class GSTParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "a":
             href = dict(attrs).get("href", "")
-            if href and ("gst.gov.in" in href or "services.gst.gov.in" in href):
+            if href and ("/newsandupdates/read/" in href or "/services/advisoryandreleases/read/" in href):
                 self.current = {"url": href, "text": ""}
     def handle_data(self, data):
         if self.current is not None:
