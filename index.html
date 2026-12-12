@@ -294,7 +294,14 @@
     
         /* Upcoming compliance popup */
         .compliance-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(5px); }
-        .compliance-modal { width: 100%; max-width: 460px; max-height: min(82vh, 680px); overflow-y: auto; background: #071326; border: 1px solid #334155; border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+        .compliance-modal { width: 100%; max-width: 720px; max-height: none; overflow: visible; background: #071326; border: 1px solid #334155; border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+        #compliancePopupItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        #compliancePopupItems > div { padding: 10px; }
+        @media (max-width: 560px) {
+            .compliance-modal-backdrop { align-items: center; padding: 12px; }
+            .compliance-modal { max-width: 100%; }
+            #compliancePopupItems { grid-template-columns: 1fr; gap: 8px; }
+        }
         .compliance-modal[hidden], .compliance-modal-backdrop[hidden] { display: none; }
         @media (prefers-reduced-motion: no-preference) { .compliance-modal { animation: compliancePopupIn .22s ease-out; } @keyframes compliancePopupIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } } }
 
@@ -1173,7 +1180,6 @@
                 try { sessionStorage.setItem('hsCompliancePopupDismissed', '1'); } catch (e) {}
             };
             document.getElementById('compliancePopupClose').addEventListener('click', close);
-            document.getElementById('compliancePopupDismiss').addEventListener('click', close);
             popup.addEventListener('click', event => { if (event.target === popup) close(); });
             document.addEventListener('keydown', event => { if (event.key === 'Escape' && !popup.hidden) close(); });
             let dismissed = false;
@@ -1283,9 +1289,8 @@
                     <p id="compliancePopupDescription" class="text-xs text-slate-400 mt-1">Deadlines approaching in the next 7 days</p>
                     <div id="compliancePopupItems" class="mt-4 space-y-3"></div>
                     <p id="compliancePopupEmpty" class="hidden text-sm text-slate-400 py-4">No scheduled compliance deadlines in the next 7 days.</p>
-                    <div class="flex items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-800">
+                    <div class="mt-5 pt-4 border-t border-slate-800">
                         <a href="#quick-links" id="compliancePopupCalendar" class="text-xs font-bold text-emerald-300 hover:text-white">View compliance calendar <i class="fa-solid fa-arrow-right ml-1"></i></a>
-                        <button type="button" id="compliancePopupDismiss" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Dismiss</button>
                     </div>
                 </div>
             </div>
