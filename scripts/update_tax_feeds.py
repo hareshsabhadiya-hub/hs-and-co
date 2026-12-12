@@ -17,12 +17,6 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import feedparser
-import truststore
-
-# Use the GitHub runner's operating-system certificate store while keeping
-# TLS certificate verification enabled for every HTTPS request.
-truststore.inject_into_ssl()
-
 import requests
 from bs4 import BeautifulSoup
 from dateutil import parser as date_parser
@@ -30,13 +24,9 @@ from dateutil import parser as date_parser
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "portal-news.json"
 CBDT_FEEDS = [
-    ("CBDT Circulars", "incometax", "https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss"),
-    ("CBDT Notifications", "incometax", "https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss"),
+    ("CBDT Circulars", "incometax", "https://feeder.co/discover/40fb5d1d76/incometaxindia-gov-in-circular-rss-feed-asset_publisher-bxhj-rss"),
+    ("CBDT Notifications", "incometax", "https://feeder.co/discover/2d701ed56f/incometaxindia-gov-in-notification-rss-feed-asset_publisher-bxhj-rss"),
 ]
-CBDT_DIRECT_FALLBACKS = {
-    "CBDT Circulars": "https://www.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss",
-    "CBDT Notifications": "https://www.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss",
-}
 CBIC_URL = "https://taxinformation.cbic.gov.in/"
 MAX_ITEMS = 100
 TIMEOUT = 35
@@ -103,47 +93,51 @@ def make_item(source: str, category: str, title: str, link: str, iso_date: str, 
     }
 
 
-def fetch_cbdt(session: requests.Session, label: str, category: str, feed_url: str) -> list[dict]:
-    # The official tax-feeds page publishes the wm.* addresses. Some requests
-    # are redirected to www.* with a malformed double slash and can be denied.
-    # Try the published URL first, then the equivalent clean www.* URL.
-    candidates = [feed_url, CBDT_DIRECT_FALLBACKS.get(label, feed_url)]
-    response = None
-    failures = []
-    for candidate in dict.fromkeys(candidates):
-        try:
-            attempt = session.get(
-                candidate,
-                headers={"Referer": "https://www.incometaxindia.gov.in/tax-feeds"},
-                timeout=TIMEOUT,
-            )
-            if attempt.status_code == 403:
-                failures.append(f"HTTP 403 at {attempt.url}")
-                continue
-            attempt.raise_for_status()
-            response = attempt
-            break
-        except requests.RequestException as exc:
-            failures.append(f"{candidate}: {exc}")
-    if response is None:
-        detail = "; ".join(failures)[:650] or "No response from official RSS endpoint"
-        raise RuntimeError(f"Official CBDT RSS endpoints could not be accessed: {detail}")
-    parsed = feedparser.parse(response.content)
-    if not parsed.entries:
-        raise RuntimeError("Official RSS feed returned no readable entries")
-    items = []
-    for entry in parsed.entries:
-        title = clean_text(entry.get("title", ""))
-        link = approved_url(entry.get("link", ""), feed_url, ("incometaxindia.gov.in",))
-        if not title or not link:
+def fetch_cbdt(session: requests.Session, label: str, category: str, mirror_url: str) -> list[dict]:
+    """Read the public Feeder mirror of the official CBDT RSS feed.
+
+    Feeder is used only as a transport/index because the official RSS host
+    returns HTTP 403 to GitHub Actions. Every published item must link back
+    to an HTTPS page on incometaxindia.gov.in; mirror URLs are never published.
+    """
+    response = session.get(mirror_url, timeout=TIMEOUT)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    items: dict[str, dict] = {}
+
+    for anchor in soup.find_all("a", href=True):
+        link = approved_url(anchor.get("href", ""), mirror_url, ("incometaxindia.gov.in",))
+        if not link:
             continue
-        published = entry.get("published") or entry.get("updated") or ""
-        iso_date, display_date = parse_date(published)
-        summary = clean_text(entry.get("summary", "")) or "Official CBDT publication. Open the original source for details."
-        items.append(make_item(label, category, title, link, iso_date, display_date, summary[:420]))
+        if any(part in link.lower() for part in ("/circular-rss-feed", "/notification-rss-feed", "/tax-feeds")):
+            continue
+        title = clean_text(anchor.get_text(" ", strip=True))
+        if len(title) < 12:
+            continue
+
+        context = clean_text(anchor.parent.get_text(" ", strip=True))
+        if len(context) < len(title):
+            context = title
+        date_match = DATE_RE.search(context)
+        iso_date, display_date = parse_date(date_match.group(0) if date_match else "")
+        if not iso_date:
+            # Some mirror cards display relative dates. Do not invent a date.
+            continue
+
+        item = make_item(
+            label,
+            category,
+            title[:260],
+            link,
+            iso_date,
+            display_date,
+            "Listed by a public RSS reader mirror; the linked publication is hosted on the official Income Tax Department website.",
+        )
+        items[item["id"]] = item
+
     if not items:
-        raise RuntimeError("RSS feed had entries but no valid official publication links")
-    return items
+        raise RuntimeError("CBDT mirror page returned no dated links to official Income Tax Department publications")
+    return list(items.values())
 
 
 def find_cbic_container(anchor):
@@ -155,7 +149,21 @@ def find_cbic_container(anchor):
 
 
 def fetch_cbic(session: requests.Session) -> list[dict]:
-    response = session.get(CBIC_URL, timeout=TIMEOUT)
+    """Fetch the official CBIC portal using a Chromium TLS fingerprint.
+
+    TLS verification remains enabled. curl_cffi's browser impersonation is
+    used to avoid the TLS negotiation/certificate-chain failure seen with
+    the standard requests client on the hosted runner.
+    """
+    from curl_cffi import requests as browser_requests
+
+    response = browser_requests.get(
+        CBIC_URL,
+        impersonate="chrome",
+        verify=True,
+        timeout=TIMEOUT,
+        headers=HEADERS,
+    )
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
     found: dict[str, dict] = {}
@@ -175,7 +183,6 @@ def fetch_cbic(session: requests.Session) -> list[dict]:
         context = find_cbic_container(anchor)
         if not DATE_RE.search(context):
             continue
-
         doc_type_match = re.search(r"\b(notification|circular)\b", context + " " + link, re.I)
         if not doc_type_match:
             continue
@@ -206,7 +213,7 @@ def fetch_cbic(session: requests.Session) -> list[dict]:
         found[item["id"]] = item
 
     if not found:
-        raise RuntimeError("No dated CBIC circular/notification document links were found on the official portal; retained prior CBIC items")
+        raise RuntimeError("No dated CBIC circular/notification document links were found on the official portal")
     return list(found.values())
 
 
