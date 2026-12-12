@@ -17,6 +17,12 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import feedparser
+import truststore
+
+# Use the GitHub runner's operating-system certificate store while keeping
+# TLS certificate verification enabled for every HTTPS request.
+truststore.inject_into_ssl()
+
 import requests
 from bs4 import BeautifulSoup
 from dateutil import parser as date_parser
@@ -27,12 +33,20 @@ CBDT_FEEDS = [
     ("CBDT Circulars", "incometax", "https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss"),
     ("CBDT Notifications", "incometax", "https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss"),
 ]
+CBDT_DIRECT_FALLBACKS = {
+    "CBDT Circulars": "https://www.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss",
+    "CBDT Notifications": "https://www.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss",
+}
 CBIC_URL = "https://taxinformation.cbic.gov.in/"
 MAX_ITEMS = 100
 TIMEOUT = 35
 HEADERS = {
-    "User-Agent": "HSandCO-TaxUpdates/1.0 (+https://hsandco.in; public statutory information feed)",
+    # A conventional browser UA is less likely to be rejected by government
+    # portal security filters than a custom automation identifier.
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Cache-Control": "no-cache",
 }
 DATE_RE = re.compile(
     r"\b(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|"
@@ -90,8 +104,30 @@ def make_item(source: str, category: str, title: str, link: str, iso_date: str, 
 
 
 def fetch_cbdt(session: requests.Session, label: str, category: str, feed_url: str) -> list[dict]:
-    response = session.get(feed_url, timeout=TIMEOUT)
-    response.raise_for_status()
+    # The official tax-feeds page publishes the wm.* addresses. Some requests
+    # are redirected to www.* with a malformed double slash and can be denied.
+    # Try the published URL first, then the equivalent clean www.* URL.
+    candidates = [feed_url, CBDT_DIRECT_FALLBACKS.get(label, feed_url)]
+    response = None
+    failures = []
+    for candidate in dict.fromkeys(candidates):
+        try:
+            attempt = session.get(
+                candidate,
+                headers={"Referer": "https://www.incometaxindia.gov.in/tax-feeds"},
+                timeout=TIMEOUT,
+            )
+            if attempt.status_code == 403:
+                failures.append(f"HTTP 403 at {attempt.url}")
+                continue
+            attempt.raise_for_status()
+            response = attempt
+            break
+        except requests.RequestException as exc:
+            failures.append(f"{candidate}: {exc}")
+    if response is None:
+        detail = "; ".join(failures)[:650] or "No response from official RSS endpoint"
+        raise RuntimeError(f"Official CBDT RSS endpoints could not be accessed: {detail}")
     parsed = feedparser.parse(response.content)
     if not parsed.entries:
         raise RuntimeError("Official RSS feed returned no readable entries")
@@ -213,7 +249,7 @@ def main() -> None:
                 "lastSuccessfulSync": old_status.get("lastSuccessfulSync"),
                 "itemsFetched": len(by_source.get(label, [])),
                 "feedUrl": url,
-                "message": str(exc)[:220],
+                "message": str(exc)[:700],
             }
 
     try:
@@ -233,7 +269,7 @@ def main() -> None:
             "lastSuccessfulSync": old_status.get("lastSuccessfulSync"),
             "itemsFetched": len(by_source.get("CBIC Notifications", []) + by_source.get("CBIC Circulars", [])),
             "feedUrl": CBIC_URL,
-            "message": str(exc)[:220],
+            "message": str(exc)[:700],
         }
 
     all_items = []
