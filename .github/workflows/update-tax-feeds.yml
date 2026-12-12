@@ -10,7 +10,7 @@ on:
     paths:
       - "scripts/update_tax_feeds.py"
       - "requirements-feeds.txt"
-      - ".github/workflows/update-tax-feeds.yml":
+      - ".github/workflows/update-tax-feeds.yml"
 
 permissions:
   contents: write
