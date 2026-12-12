@@ -47,7 +47,7 @@ function run(){
    working=[['Gross income',fmt(g)],['Less: deductions / adjustments entered','('+fmt(d)+')'],['Taxable income',fmt(ti)],['Rate basis',basis],...rows.map(x=>[x.label+' • '+fmt(x.amount)+' × '+pct(x.rate),fmt(x.tax)]),['Basic income tax',fmt(basic)],['Surcharge',fmt(sur)],['Health & Education Cess @ 4%',fmt(cess)],['Total tax liability',fmt(total)],['Less: TDS / TCS / advance tax','('+fmt(cr)+')'],[net<0?'Refund estimate':'Net tax payable',net<0?'('+fmt(-net)+')':fmt(net)]];
  }
  let net=result.net;
- $('empty').classList.add('hidden');$('output').classList.remove('hidden');$('oIncome').textContent=fmt(ti);$('oTax').textContent=fmt(result.total);$('oNet').textContent=(net<0?'('+fmt(-net)+') refund':fmt(net)+' payable');
+ $('empty').classList.add('hidden');$('output').classList.remove('hidden');$('oIncome').textContent=fmt(result.ti);$('oTax').textContent=fmt(result.total);$('oNet').textContent=(net<0?'('+fmt(-net)+') refund':fmt(net)+' payable');
  $('working').innerHTML=working.map((x,i)=>'<div class="row"><span class="'+(i===working.length-1?'font-bold':'muted')+'">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
  $('notes').textContent=notes.join(' ');window.result={...result,working,comparison,notes};
 }
