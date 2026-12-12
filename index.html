@@ -1290,7 +1290,7 @@
                 tab.addEventListener("click", () => render(tab.dataset.taxTab));
             });
 
-            fetch("data/tax-updates.json? t=" + Date.now(), { cache: "no-store" })
+            fetch("data/tax-updates.json?t=" + Date.now(), { cache: "no-store" })
                 .then(response => {
                     if (!response.ok) throw new Error("Feed data not available");
                     return response.json();
