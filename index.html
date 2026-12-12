@@ -1307,8 +1307,10 @@
                     <button type="button" id="compliancePopupClose" aria-label="Close reminder" class="w-12 h-12 rounded-xl flex items-center justify-center text-red-500 hover:text-red-400 hover:bg-red-950/50 transition-colors" style="font-size:2rem; line-height:1;"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="border-t border-slate-800 pt-4">
-                    <h2 id="compliancePopupTitle" class="text-xl font-black text-white">Upcoming Compliance</h2>
-                    <p id="compliancePopupDescription" class="text-xs text-slate-400 mt-1">Deadlines approaching in the next 7 days</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 id="compliancePopupTitle" class="text-xl font-black text-white">Upcoming Compliance</h2>
+                        <span id="compliancePopupDescription" class="inline-flex items-center rounded-full border border-yellow-400 px-3 py-1 text-xs font-semibold text-yellow-300">Deadlines approaching in the next 7 days</span>
+                    </div>
                     <div id="compliancePopupItems" class="mt-4"></div>
                     <p id="compliancePopupEmpty" class="hidden text-sm text-slate-400 py-4">No scheduled compliance deadlines in the next 7 days.</p>
                 </div>
