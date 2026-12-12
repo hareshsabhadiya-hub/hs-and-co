@@ -555,14 +555,18 @@
             </div>
 
             <!-- Feed Status Bar -->
-            <div class="mb-6 px-4 py-3 bg-brand-navy border border-slate-800 rounded-2xl flex items-center justify-between text-xs text-slate-300">
-                <div class="flex items-center space-x-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-brand-green animate-pulse"></span>
-                    <span>Feed Source: <strong class="text-white">Official Government Portals (Income Tax, GSTN, MCA)</strong></span>
+            <div class="mb-6 px-4 py-3 bg-brand-navy border border-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-300">
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <span id="portalFeedIndicator" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span>Feed Source: <strong class="text-white">Official CBDT & CBIC Government Portals</strong></span>
+                    </div>
+                    <span id="portalFeedStatus" class="text-slate-400">Checking published feed status...</span>
+                    <span id="portalLastSync" class="text-slate-500">Last successful update: Not available yet</span>
                 </div>
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center gap-3">
                     <button onclick="refreshPortalNews()" class="text-brand-lightgreen hover:underline flex items-center font-bold">
-                        <i class="fa-solid fa-rotate-right mr-1" id="refreshIcon"></i> Sync Feed
+                        <i class="fa-solid fa-rotate-right mr-1" id="refreshIcon"></i> Reload Feed
                     </button>
                 </div>
             </div>
@@ -1249,174 +1253,112 @@
         }
 
         // Comprehensive Official Circulars & Historical Repository Data
-        const portalNewsData = [
-            {
-                id: 1,
-                category: 'gst',
-                source: 'GSTAT / CBIC',
-                sourceUrl: 'https://taxinformation.cbic.gov.in/view-pdf/1003342/ENG/Circulars',
-                title: 'CBIC Circular No. 40/2026: Quashes Sec 129 Penalty on Same-GSTIN Stock Transfer Without E-Way Bill',
-                snippet: 'GST Appellate Tribunal holds that stock transfer between identical GSTIN branches without intention to evade tax cannot attract Section 129 penalty.',
-                date: 'Sep 03, 2026',
-                isoDate: '2026-09-03',
-                badgeBg: 'bg-blue-950 text-blue-400 border-blue-800',
-                isPdf: true
-            },
-            {
-                id: 2,
-                category: 'mca',
-                source: 'Ministry of Corporate Affairs',
-                sourceUrl: 'https://ca2013.com/notifications/httpsca2013-comwp-contentuploads202606mca-notification-272930-pdf/',
-                title: 'MCA General Circular No. 04/2026: Companies Compliance Facilitation Scheme (CCFS-2026) Extended to 15 September 2026',
-                snippet: 'Ministry of Corporate Affairs extends CCFS-2026 allowing pending ROC annual filings (AOC-4, MGT-7, ADT-1) at 10% reduced additional penalties.',
-                date: 'Aug 31, 2026',
-                isoDate: '2026-08-31',
-                badgeBg: 'bg-purple-950 text-purple-400 border-purple-800',
-                isPdf: true
-            },
-            {
-                id: 3,
-                category: 'incometax',
-                source: 'Income Tax Portal (CBDT)',
-                sourceUrl: 'https://www.incometaxindia.gov.in/documents/d/guest/circular-4-2026-pdf',
-                title: 'CBDT Circular No. 04/2026: Mandatory DIN & TAN Registration Advisory under Section 195 for NRI Property Purchases',
-                snippet: 'CBDT issues advisory for buyers purchasing immovable property from Non-Resident Indians regarding mandatory TAN deduction under Section 195.',
-                date: 'Aug 31, 2026',
-                isoDate: '2026-08-31',
-                badgeBg: 'bg-emerald-950 text-emerald-400 border-emerald-800',
-                isPdf: true
-            },
-            {
-                id: 4,
-                category: 'mca',
-                source: 'MCA Portal',
-                sourceUrl: 'https://www.mca.gov.in/content/mca/global/en/notifications-circulars/notifications.html',
-                title: 'MCA Notifies Companies (Indian Accounting Standards) Amendment Rules 2026',
-                snippet: 'MCA notifies updates in Ind AS 101, 107, 109, and 110 establishing statutory accounting treatment for ESG-linked corporate loans and green-energy contracts.',
-                date: 'Aug 17, 2026',
-                isoDate: '2026-08-17',
-                badgeBg: 'bg-purple-950 text-purple-400 border-purple-800',
-                isPdf: false
-            },
-            {
-                id: 5,
-                category: 'incometax',
-                source: 'CBDT Circulars',
-                sourceUrl: 'https://www.incometaxindia.gov.in/w/circular-no.-1/2026-clarification-regarding-power-to-condone-delay-in-filing-form-no.-10a-under-sub-clause-i-clause-ac-of-sub-section-1-of-section-12a-of-the-income-tax-act-1961',
-                title: 'CBDT Circular No. 01/2026: Clarification Regarding Power to Condone Delay in Filing Form 10A / 10AB',
-                snippet: 'CBDT condones procedural delays in electronic filing of Form 10A/10AB for charitable trusts seeking Section 80G renewal under Section 119(2)(b).',
-                date: 'Jul 02, 2026',
-                isoDate: '2026-07-02',
-                badgeBg: 'bg-emerald-950 text-emerald-400 border-emerald-800',
-                isPdf: true
-            },
-            {
-                id: 6,
-                category: 'gst',
-                source: 'CBIC Customs',
-                sourceUrl: 'https://taxinformation.cbic.gov.in/view-pdf/1003342/ENG/Circulars',
-                title: 'CBIC Circular No. 25/2026: Extension of Customs Trade Facilitation Measures under Section 143AA',
-                snippet: 'CBIC extends procedural trade relaxations under Section 143AA to mitigate maritime transhipment disruptions and streamline export clearance.',
-                date: 'May 14, 2026',
-                isoDate: '2026-05-14',
-                badgeBg: 'bg-blue-950 text-blue-400 border-blue-800',
-                isPdf: true
-            },
-            {
-                id: 7,
-                category: 'gst',
-                source: 'CBIC Circulars',
-                sourceUrl: 'https://idtc.icai.org/gst_new.php?gst_type=CENTRAL+GOODS+AND+SERVICES+TAX',
-                title: 'CBIC Circular No. 10/2026: Fee Waiver for Export Shipping Bill Amendments under Force Majeure',
-                snippet: 'CBIC waives departmental fees for cancellation or amendment of Shipping Bills on ICEGATE when triggered by Middle East geopolitical trade disruptions.',
-                date: 'Mar 10, 2026',
-                isoDate: '2026-03-10',
-                badgeBg: 'bg-blue-950 text-blue-400 border-blue-800',
-                isPdf: false
-            },
-            {
-                id: 8,
-                category: 'incometax',
-                source: 'Income Tax Portal',
-                sourceUrl: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-04/Notification%20No.45_2026.pdf',
-                title: 'CBDT Notification No. 45/2026: Mandatory e-Verification Guidelines & AIS Data Discrepancy Resolution',
-                snippet: 'CBDT introduces automated online flag mechanism for taxpayers to rectify discrepancies between Annual Information Statement (AIS) and Form 26AS.',
-                date: 'Jan 15, 2026',
-                isoDate: '2026-01-15',
-                badgeBg: 'bg-emerald-950 text-emerald-400 border-emerald-800',
-                isPdf: true
-            },
-            {
-                id: 9,
-                category: 'incometax',
-                source: 'CBDT Circulars',
-                sourceUrl: 'https://www.incometaxindia.gov.in/pages/communications/circulars.aspx',
-                title: 'CBDT Circular No. 15/2025: Extension of Timelines for Filing Tax Audit Reports & Corporate ITRs',
-                snippet: 'CBDT extends specified date for furnishing Tax Audit Reports (Form 3CD) and Income Tax Returns for corporate assessees under Section 119.',
-                date: 'Oct 29, 2025',
-                isoDate: '2025-10-29',
-                badgeBg: 'bg-emerald-950 text-emerald-400 border-emerald-800',
-                isPdf: false
-            },
-            {
-                id: 10,
-                category: 'gst',
-                source: 'CBIC Circulars',
-                sourceUrl: 'https://www.cbic.gov.in/htdocs-cbec/gst/gst-circulars',
-                title: 'CBIC Circular No. 210/2025: GST Valuation of Corporate Guarantees Between Related Entities',
-                snippet: 'Clarifications issued on 1% per annum valuation framework under Rule 28(2) for corporate parent guarantees provided to financial institutions.',
-                date: 'Jul 18, 2025',
-                isoDate: '2025-07-18',
-                badgeBg: 'bg-blue-950 text-blue-400 border-blue-800',
-                isPdf: false
-            },
-            {
-                id: 11,
-                category: 'mca',
-                source: 'MCA Portal',
-                sourceUrl: 'https://www.mca.gov.in/content/mca/global/en/notifications-circulars/circulars.html',
-                title: 'MCA Advisory: Mandatory Form DPT-3 Return of Deposits & Non-Deposit Receipts',
-                snippet: 'Ministry of Corporate Affairs reminds all Private and Public Companies regarding mandatory annual submission of Form DPT-3 loan disclosures.',
-                date: 'May 28, 2025',
-                isoDate: '2025-05-28',
-                badgeBg: 'bg-purple-950 text-purple-400 border-purple-800',
-                isPdf: false
-            },
-            {
-                id: 12,
-                category: 'incometax',
-                source: 'Income Tax Portal',
-                sourceUrl: 'https://www.incometaxindia.gov.in/pages/communications/circulars.aspx',
-                title: 'CBDT Circular: Guidelines on TDS Deduction on Virtual Digital Assets under Section 194S',
-                snippet: 'Comprehensive circular on 1% TDS deduction responsibility on transfer of Virtual Digital Assets (VDA) and crypto-currency exchanges.',
-                date: 'Nov 15, 2024',
-                isoDate: '2024-11-15',
-                badgeBg: 'bg-emerald-950 text-emerald-400 border-emerald-800',
-                isPdf: false
-            }
-        ];
+        // Live data is loaded from the scheduled official-source JSON feed.
+        let portalNewsData = [];
+        let portalFeedMetadata = null;
 
-        // Populate Top Marquee Ticker
+        // Escape all source-provided text before inserting it into HTML.
+        function escapePortalHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function formatFeedTimestamp(value) {
+            if (!value) return 'Not available yet';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return 'Not available yet';
+            return date.toLocaleString('en-IN', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'
+            }) + ' IST';
+        }
+
+        function updatePortalFeedStatus(feed) {
+            const statusEl = document.getElementById('portalFeedStatus');
+            const syncEl = document.getElementById('portalLastSync');
+            const indicator = document.getElementById('portalFeedIndicator');
+            const sources = Object.values(feed?.sources || {});
+            const successful = sources.filter(source => source.status === 'success').length;
+            const stale = sources.filter(source => source.status === 'stale').length;
+            const failed = sources.filter(source => source.status === 'error').length;
+
+            if (statusEl) {
+                if (!sources.length) statusEl.textContent = 'Feed status is not yet available.';
+                else statusEl.textContent = successful + ' source group(s) updated successfully' +
+                    (stale ? ' · ' + stale + ' using last saved data' : '') +
+                    (failed ? ' · ' + failed + ' unavailable' : '') + '.';
+            }
+            if (syncEl) syncEl.textContent = 'Last successful update: ' + formatFeedTimestamp(feed?.lastSuccessfulSync);
+            if (indicator) {
+                indicator.className = 'w-2.5 h-2.5 rounded-full ' +
+                    (successful && !stale && !failed ? 'bg-brand-green animate-pulse' :
+                     successful || stale ? 'bg-amber-400' : 'bg-red-500');
+            }
+        }
+
+        // Reload the latest JSON published by GitHub Actions. This does not
+        // trigger a new government-portal scrape; scheduled workflow handles that.
+        async function loadPortalNews(showMessage = false) {
+            const icon = document.getElementById('refreshIcon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                const feedUrl = new URL('data/portal-news.json', window.location.href);
+                feedUrl.searchParams.set('v', Date.now().toString());
+                const response = await fetch(feedUrl.toString(), { cache: 'no-store' });
+                if (!response.ok) throw new Error('Published feed returned HTTP ' + response.status);
+                const feed = await response.json();
+                if (!feed || !Array.isArray(feed.items) || !feed.sources) {
+                    throw new Error('Published feed has an unexpected format');
+                }
+                portalFeedMetadata = feed;
+                portalNewsData = feed.items.filter(item =>
+                    item && typeof item.title === 'string' &&
+                    typeof item.sourceUrl === 'string' &&
+                    /^https:\/\//i.test(item.sourceUrl) &&
+                    ['incometax', 'gst'].includes(item.category)
+                );
+                updatePortalFeedStatus(feed);
+                initTicker();
+                renderNews();
+            } catch (error) {
+                const statusEl = document.getElementById('portalFeedStatus');
+                if (statusEl) statusEl.textContent = 'Unable to load the published feed. ' + error.message;
+                renderNews();
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        // Populate Top Marquee Ticker from the published official-source feed.
         function initTicker() {
             const tickerEl = document.getElementById('tickerContent');
-            if(!tickerEl) return;
+            if (!tickerEl) return;
+            if (!portalNewsData.length) {
+                tickerEl.textContent = 'Official tax updates will appear after the first successful feed collection.';
+                return;
+            }
 
             const sorted = [...portalNewsData].sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
-
-            const tickerHTML = sorted.map(item => `
-                <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" class="ticker-item hover:underline group">
-                    <strong class="text-brand-lightgreen">[${item.source}]:</strong> ${item.title} 
-                    <span class="text-slate-400 ml-1">(${item.date})</span>
-                    ${item.isPdf ? '<i class="fa-solid fa-file-pdf text-red-400 ml-1 text-[10px]"></i>' : '<i class="fa-solid fa-arrow-up-right-from-square text-brand-green ml-1 text-[10px]"></i>'}
-                </a>
-            `).join(' • ');
-
+            const tickerHTML = sorted.map(item => {
+                const url = escapePortalHtml(item.sourceUrl);
+                const source = escapePortalHtml(item.source);
+                const title = escapePortalHtml(item.title);
+                const date = escapePortalHtml(item.date);
+                return `
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="ticker-item hover:underline group">
+                        <strong class="text-brand-lightgreen">[${source}]:</strong> ${title}
+                        <span class="text-slate-400 ml-1">(${date})</span>
+                        ${item.isPdf ? '<i class="fa-solid fa-file-pdf text-red-400 ml-1 text-[10px]"></i>' : '<i class="fa-solid fa-arrow-up-right-from-square text-brand-green ml-1 text-[10px]"></i>'}
+                    </a>
+                `;
+            }).join(' • ');
             tickerEl.innerHTML = tickerHTML + ' • ' + tickerHTML;
         }
 
         let activeCategoryFilter = 'all';
 
-        // Render Portal Circular Cards
+        // Render Portal Circular Cards using official-feed data only.
         function renderNews() {
             const container = document.getElementById('newsGrid');
             const searchVal = (document.getElementById('newsSearch')?.value || '').toLowerCase();
@@ -1425,53 +1367,57 @@
             let sortedData = [...portalNewsData].sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
             let filtered = sortedData;
 
-            if (activeCategoryFilter !== 'all') {
-                filtered = filtered.filter(item => item.category === activeCategoryFilter);
-            }
-
+            if (activeCategoryFilter !== 'all') filtered = filtered.filter(item => item.category === activeCategoryFilter);
             if (searchVal) {
-                filtered = filtered.filter(item => 
-                    item.title.toLowerCase().includes(searchVal) || 
-                    item.snippet.toLowerCase().includes(searchVal) ||
-                    item.source.toLowerCase().includes(searchVal)
+                filtered = filtered.filter(item =>
+                    (item.title || '').toLowerCase().includes(searchVal) ||
+                    (item.snippet || '').toLowerCase().includes(searchVal) ||
+                    (item.source || '').toLowerCase().includes(searchVal)
                 );
             }
 
-            if(filtered.length === 0) {
+            if (filtered.length === 0) {
+                const message = portalNewsData.length
+                    ? 'No official circulars found matching your search term.'
+                    : 'No official updates are available in the published feed yet. Please check back after the next successful source sync.';
                 container.innerHTML = `
                     <div class="col-span-full py-12 text-center text-slate-400 border border-slate-800 rounded-2xl bg-brand-navy">
                         <i class="fa-solid fa-file-circle-xmark text-3xl mb-2 text-slate-500"></i>
-                        <p class="text-sm">No circulars found matching your search term.</p>
-                    </div>
-                `;
+                        <p class="text-sm">${message}</p>
+                    </div>`;
                 return;
             }
 
-            container.innerHTML = filtered.map(item => `
+            container.innerHTML = filtered.map(item => {
+                const url = escapePortalHtml(item.sourceUrl);
+                const source = escapePortalHtml(item.source);
+                const date = escapePortalHtml(item.date);
+                const title = escapePortalHtml(item.title);
+                const snippet = escapePortalHtml(item.snippet);
+                const badge = item.category === 'incometax'
+                    ? 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                    : 'bg-blue-950 text-blue-400 border-blue-800';
+                return `
                 <div class="bg-brand-cardbg border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-brand-green/60 transition-all group shadow-md">
                     <div>
-                        <div class="flex items-center justify-between mb-3 text-xs">
-                            <span class="px-2.5 py-1 rounded-md border font-mono font-semibold ${item.badgeBg}">
-                                ${item.source}
-                            </span>
-                            <span class="text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${item.date}</span>
+                        <div class="flex items-center justify-between mb-3 text-xs gap-2">
+                            <span class="px-2.5 py-1 rounded-md border font-mono font-semibold ${badge}">${source}</span>
+                            <span class="text-slate-400 whitespace-nowrap"><i class="fa-regular fa-calendar mr-1"></i> ${date}</span>
                         </div>
                         <h3 class="text-lg font-bold text-white group-hover:text-brand-lightgreen transition-colors mb-2 leading-snug">
-                            <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-start gap-1.5">
-                                <span>${item.title}</span>
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-start gap-1.5">
+                                <span>${title}</span>
                             </a>
                         </h3>
-                        <p class="text-slate-400 text-xs leading-relaxed mb-4">
-                            ${item.snippet}
-                        </p>
+                        <p class="text-slate-400 text-xs leading-relaxed mb-4">${snippet}</p>
                     </div>
                     <div class="pt-4 border-t border-slate-800/80 flex items-center justify-end text-xs">
-                        <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-blue border border-slate-700 hover:border-brand-green text-brand-lightgreen hover:text-white transition-all font-bold flex items-center shadow-sm">
+                        <a href="${url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-blue border border-slate-700 hover:border-brand-green text-brand-lightgreen hover:text-white transition-all font-bold flex items-center shadow-sm">
                             ${item.isPdf ? '<i class="fa-solid fa-file-pdf text-red-400 mr-1.5"></i> Open Circular PDF' : '<i class="fa-solid fa-arrow-up-right-from-square mr-1.5 text-[10px]"></i> View Circular'}
                         </a>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         // Filter Handlers
@@ -1495,16 +1441,12 @@
         }
 
         function refreshPortalNews() {
-            const icon = document.getElementById('refreshIcon');
-            if(icon) icon.classList.add('animate-spin');
-            setTimeout(() => {
-                renderNews();
-                if(icon) icon.classList.remove('animate-spin');
-            }, 600);
+            loadPortalNews(true);
         }
 
         initTicker();
         renderNews();
+        loadPortalNews();
 
         function handleFormSubmit(event) {
             event.preventDefault();
