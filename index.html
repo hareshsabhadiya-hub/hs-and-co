@@ -117,6 +117,180 @@
         .vertical-ticker-container:hover .vertical-ticker-move {
             animation-play-state: paused;
         }
+    
+        /* Premium compliance deadline cards */
+        .deadline-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 66px;
+            padding: 9px 10px;
+            overflow: hidden;
+            border: 1px solid rgba(100, 116, 139, .22);
+            border-left: 3px solid rgba(52, 211, 153, .72);
+            border-radius: 13px;
+            background: linear-gradient(112deg, rgba(15, 31, 57, .98), rgba(8, 18, 38, .96));
+            box-shadow: 0 5px 14px rgba(0, 0, 0, .13), inset 0 1px 0 rgba(255,255,255,.025);
+            transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+        }
+        .deadline-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(52, 211, 153, .48);
+            box-shadow: 0 8px 20px rgba(0,0,0,.22), 0 0 16px rgba(16,185,129,.07);
+        }
+        .deadline-date {
+            position: relative;
+            display: flex;
+            flex: 0 0 43px;
+            width: 43px;
+            height: 46px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            border: 1px solid rgba(52, 211, 153, .23);
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(6, 78, 59, .68), rgba(15, 23, 42, .95));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+        }
+        .deadline-month {
+            color: #6ee7b7;
+            font-size: 8px;
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: .11em;
+        }
+        .deadline-day {
+            color: #f8fafc;
+            font-size: 15px;
+            line-height: 1;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+        .deadline-copy { min-width: 0; flex: 1; }
+        .deadline-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
+        }
+        .deadline-title {
+            min-width: 0;
+            color: #f8fafc;
+            font-size: 11px;
+            line-height: 1.25;
+            font-weight: 800;
+        }
+        .deadline-subtitle {
+            margin-top: 3px;
+            color: #94a3b8;
+            font-size: 9px;
+            line-height: 1.35;
+        }
+        .deadline-status {
+            flex: 0 0 auto;
+            padding: 3px 6px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-size: 7px;
+            line-height: 1.2;
+            font-weight: 900;
+            letter-spacing: .055em;
+            white-space: nowrap;
+        }
+        .deadline-status-upcoming {
+            color: #6ee7b7;
+            background: rgba(6, 78, 59, .24);
+            border-color: rgba(52, 211, 153, .2);
+        }
+        .deadline-status-today {
+            color: #fde68a;
+            background: rgba(146, 64, 14, .28);
+            border-color: rgba(251, 191, 36, .35);
+            box-shadow: 0 0 10px rgba(251,191,36,.08);
+        }
+        .deadline-status-passed {
+            color: #fca5a5;
+            background: rgba(127, 29, 29, .28);
+            border-color: rgba(248, 113, 113, .3);
+        }
+        .deadline-category {
+            flex: 0 0 auto;
+            padding: 4px 7px;
+            border: 1px solid rgba(96, 165, 250, .2);
+            border-radius: 7px;
+            color: #93c5fd;
+            background: rgba(30, 58, 138, .2);
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: .06em;
+        }
+        .deadline-card-passed {
+            border-left-color: #ef4444;
+            border-color: rgba(248, 113, 113, .2);
+            background: linear-gradient(112deg, rgba(69, 10, 10, .34), rgba(15, 23, 42, .96) 58%);
+        }
+        .deadline-card-passed:hover {
+            border-color: rgba(248, 113, 113, .38);
+            box-shadow: 0 8px 20px rgba(0,0,0,.2), 0 0 14px rgba(239,68,68,.07);
+        }
+        .deadline-date-passed {
+            border-color: rgba(248, 113, 113, .3);
+            background: linear-gradient(145deg, rgba(127, 29, 29, .38), rgba(30, 20, 32, .96));
+        }
+        .deadline-month { position: relative; z-index: 1; }
+        .deadline-date-passed .deadline-month { color: #fca5a5; }
+        .deadline-day-passed {
+            color: #cbd5e1;
+            text-decoration: line-through;
+            text-decoration-color: #f87171;
+            text-decoration-thickness: 2px;
+        }
+        .deadline-cross {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            display: flex;
+            width: 17px;
+            height: 17px;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #0b1e47;
+            border-radius: 50%;
+            color: white;
+            background: linear-gradient(145deg, #f87171, #b91c1c);
+            box-shadow: 0 2px 7px rgba(239,68,68,.35);
+            font-size: 8px;
+        }
+        .deadline-title-passed { color: #cbd5e1; }
+        .deadline-category-passed {
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, .2);
+            background: rgba(127, 29, 29, .18);
+        }
+        .deadline-card-today {
+            border-left-color: #fbbf24;
+            border-color: rgba(251, 191, 36, .25);
+            background: linear-gradient(112deg, rgba(78, 48, 9, .24), rgba(15, 23, 42, .97) 58%);
+        }
+        .deadline-today-dot {
+            position: absolute;
+            right: -3px;
+            top: -3px;
+            width: 8px;
+            height: 8px;
+            border: 2px solid #0d1b38;
+            border-radius: 50%;
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251,191,36,.65);
+        }
+        @media (max-width: 420px) {
+            .deadline-card { gap: 8px; padding: 8px; }
+            .deadline-status { font-size: 6px; padding: 3px 5px; }
+            .deadline-category { padding: 4px 5px; font-size: 7px; }
+        }
+
     </style>
 </head>
 <body class="bg-brand-darkbg text-slate-100 font-sans antialiased selection:bg-brand-green selection:text-white">
@@ -1001,23 +1175,42 @@
             }
 
             function renderTickerItems(items) {
-                const markup = items.map(item => `
-                    <div class="p-2.5 rounded-xl bg-brand-slate border border-slate-800/80 hover:border-emerald-500/50 transition-all flex items-center justify-between">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-9 h-9 rounded-lg ${item.dateColor} flex flex-col items-center justify-center font-bold flex-shrink-0 leading-none">
-                                <span class="text-[8px] uppercase font-bold ${item.subColor}">${monthShort}</span>
-                                <span class="text-xs font-black">${item.day}</span>
-                            </div>
-                            <div>
-                                <h5 class="font-bold text-white text-[11px]">${item.title}</h5>
-                                <p class="text-[10px] text-slate-400">${item.sub}</p>
-                            </div>
+                // Compare at local midnight: today's deadline remains active.
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const markup = items.map(item => {
+                    const dueDate = new Date(year, curMonthIdx, Number(item.day));
+                    dueDate.setHours(0, 0, 0, 0);
+                    const isPassed = dueDate < today;
+                    const isToday = dueDate.getTime() === today.getTime();
+
+                    const statusClass = isPassed
+                        ? 'deadline-status-passed'
+                        : isToday ? 'deadline-status-today' : 'deadline-status-upcoming';
+                    const statusText = isPassed ? 'PASSED' : isToday ? 'DUE TODAY' : 'UPCOMING';
+
+                    return `
+                    <div class="deadline-card ${isPassed ? 'deadline-card-passed' : ''} ${isToday ? 'deadline-card-today' : ''}">
+                        <div class="deadline-date ${isPassed ? 'deadline-date-passed' : ''}">
+                            <span class="deadline-month">${monthShort}</span>
+                            <span class="deadline-day ${isPassed ? 'deadline-day-passed' : ''}">${item.day}</span>
+                            ${isPassed
+                                ? '<span class="deadline-cross" aria-label="Deadline passed"><i class="fa-solid fa-xmark"></i></span>'
+                                : isToday ? '<span class="deadline-today-dot"></span>' : ''}
                         </div>
-                        <span class="text-[9px] px-2 py-0.5 rounded ${item.badgeColor} font-semibold flex-shrink-0">
-                            ${item.tag}
-                        </span>
-                    </div>
-                `).join('');
+
+                        <div class="deadline-copy">
+                            <div class="deadline-heading-row">
+                                <h5 class="deadline-title ${isPassed ? 'deadline-title-passed' : ''}">${item.title}</h5>
+                                <span class="deadline-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <p class="deadline-subtitle">${item.sub}</p>
+                        </div>
+
+                        <span class="deadline-category ${isPassed ? 'deadline-category-passed' : ''}">${item.tag}</span>
+                    </div>`;
+                }).join('');
 
                 return markup + markup;
             }
