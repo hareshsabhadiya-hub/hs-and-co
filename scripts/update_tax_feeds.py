@@ -17,12 +17,6 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import feedparser
-import truststore
-
-# Use the GitHub runner's operating-system certificate store while keeping
-# TLS certificate verification enabled for every HTTPS request.
-truststore.inject_into_ssl()
-
 import requests
 from bs4 import BeautifulSoup
 from dateutil import parser as date_parser
