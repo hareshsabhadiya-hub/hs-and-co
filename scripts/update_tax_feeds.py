@@ -183,7 +183,7 @@ def fetch_cbic(session: requests.Session) -> list[dict]:
         context = find_cbic_container(anchor)
         if not DATE_RE.search(context):
             continue
-        doc_type_match = re.search(r"\\b(notification|circular)\\b", context + " " + link, re.I)
+        doc_type_match = re.search(r"\b(notification|circular)\b", context + " " + link, re.I)
         if not doc_type_match:
             continue
         doc_type = "Notifications" if doc_type_match.group(1).lower() == "notification" else "Circulars"
@@ -191,10 +191,10 @@ def fetch_cbic(session: requests.Session) -> list[dict]:
         date_match = DATE_RE.search(context)
         iso_date, display_date = parse_date(date_match.group(0) if date_match else "")
         title = context
-        title = re.sub(r"^\\s*(notification|circular)\\s*", "", title, flags=re.I)
+        title = re.sub(r"^\s*(notification|circular)\s*", "", title, flags=re.I)
         title = DATE_RE.sub("", title, count=1)
-        title = re.sub(r"\\b(?:English|Hindi|हिन्दी|Read More|View PDF|Download)\\b", "", title, flags=re.I)
-        title = re.sub(r"\\s+", " ", title).strip(" -|:")
+        title = re.sub(r"\b(?:English|Hindi|हिन्दी|Read More|View PDF|Download)\b", "", title, flags=re.I)
+        title = re.sub(r"\s+", " ", title).strip(" -|:")
         if len(title) < 8 or title.lower() in GENERIC_LINK_TEXT:
             title = clean_text(anchor.get("title", "")) or clean_text(anchor.get_text(" ", strip=True))
         if len(title) < 8 or title.lower() in GENERIC_LINK_TEXT:
