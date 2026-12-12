@@ -254,6 +254,8 @@ def main() -> None:
     print(f"Feed generated: {len(items)} items; {successful_count}/3 source groups updated.")
     for name, status in sources.items():
         print(f"{name}: {status['status']} ({status.get('itemsFetched', 0)} items)")
+        if status.get("message"):
+            print(f"  Source error: {status['message']}")
 
     if successful_count == 0:
         raise SystemExit("No source could be refreshed. Existing items were retained; inspect source errors above.")
