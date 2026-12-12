@@ -291,6 +291,13 @@
             .deadline-category { padding: 4px 5px; font-size: 7px; }
         }
 
+    
+        /* Upcoming compliance popup */
+        .compliance-modal-backdrop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, .78); backdrop-filter: blur(5px); }
+        .compliance-modal { width: 100%; max-width: 460px; max-height: min(82vh, 680px); overflow-y: auto; background: #071326; border: 1px solid #334155; border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+        .compliance-modal[hidden], .compliance-modal-backdrop[hidden] { display: none; }
+        @media (prefers-reduced-motion: no-preference) { .compliance-modal { animation: compliancePopupIn .22s ease-out; } @keyframes compliancePopupIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } } }
+
     </style>
 </head>
 <body class="bg-brand-darkbg text-slate-100 font-sans antialiased selection:bg-brand-green selection:text-white">
@@ -1102,6 +1109,12 @@
                 );
             }
 
+            // Make the current-month schedule available to the opening reminder.
+            window.hsComplianceUpcoming = [
+                ...section1Items.map(item => ({ ...item, category: 'Income Tax' })),
+                ...section2Items.map(item => ({ ...item, category: 'GST' }))
+            ];
+
             function renderTickerItems(items) {
                 // Compare at local midnight: today's deadline remains active.
                 const today = new Date();
@@ -1150,6 +1163,48 @@
         }
 
         initComplianceCalendar();
+
+        // Show upcoming statutory reminders once per browser session.
+        (function initCompliancePopup() {
+            const popup = document.getElementById('compliancePopup');
+            if (!popup) return;
+            const close = () => {
+                popup.hidden = true;
+                try { sessionStorage.setItem('hsCompliancePopupDismissed', '1'); } catch (e) {}
+            };
+            document.getElementById('compliancePopupClose').addEventListener('click', close);
+            document.getElementById('compliancePopupDismiss').addEventListener('click', close);
+            popup.addEventListener('click', event => { if (event.target === popup) close(); });
+            document.addEventListener('keydown', event => { if (event.key === 'Escape' && !popup.hidden) close(); });
+            let dismissed = false;
+            try { dismissed = sessionStorage.getItem('hsCompliancePopupDismissed') === '1'; } catch (e) {}
+            if (dismissed) return;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const upcoming = (window.hsComplianceUpcoming || []).map(item => {
+                const due = new Date(today.getFullYear(), today.getMonth(), Number(item.day));
+                due.setHours(0,0,0,0);
+                return { ...item, due, days: Math.round((due - today) / 86400000) };
+            }).filter(item => item.days >= 0 && item.days <= 7).sort((a,b) => a.due - b.due);
+            const list = document.getElementById('compliancePopupItems');
+            const empty = document.getElementById('compliancePopupEmpty');
+            if (!upcoming.length) { empty.classList.remove('hidden'); }
+            upcoming.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-slate-700 bg-slate-800/60 p-3';
+                const top = document.createElement('div'); top.className = 'flex items-center justify-between gap-2';
+                const category = document.createElement('span'); category.className = 'text-xs font-bold text-slate-200'; category.textContent = item.category;
+                const date = document.createElement('span'); date.className = 'text-xs font-extrabold text-amber-300';
+                date.textContent = item.due.toLocaleDateString('en-IN', { day:'2-digit', month:'short' }).toUpperCase();
+                top.append(category, date);
+                const title = document.createElement('p'); title.className = 'text-sm font-semibold text-white mt-2'; title.textContent = item.title;
+                const sub = document.createElement('p'); sub.className = 'text-xs text-slate-400 mt-1'; sub.textContent = item.sub;
+                const status = document.createElement('p'); status.className = 'text-xs font-bold text-amber-300 mt-2';
+                status.textContent = item.days === 0 ? 'DUE TODAY' : item.days === 1 ? 'DUE TOMORROW' : 'DUE IN ' + item.days + ' DAYS';
+                card.append(top, title, sub, status); list.appendChild(card);
+            });
+            popup.hidden = false;
+        })();
+
 
         // Mobile Drawer Toggle
         const menuBtn = document.getElementById('menuBtn');
@@ -1212,5 +1267,30 @@
     </script>
 
     
-\n</body>
+\n
+    <div id="compliancePopup" class="compliance-modal-backdrop" hidden>
+        <section class="compliance-modal" role="dialog" aria-modal="true" aria-labelledby="compliancePopupTitle" aria-describedby="compliancePopupDescription">
+            <div class="p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-950 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-bell"></i></div>
+                        <div><p class="text-white font-bold">HS &amp; CO</p><p class="text-xs text-slate-400">Compliance reminder</p></div>
+                    </div>
+                    <button type="button" id="compliancePopupClose" aria-label="Close reminder" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="border-t border-slate-800 pt-4">
+                    <h2 id="compliancePopupTitle" class="text-xl font-black text-white">Upcoming Compliance</h2>
+                    <p id="compliancePopupDescription" class="text-xs text-slate-400 mt-1">Deadlines approaching in the next 7 days</p>
+                    <div id="compliancePopupItems" class="mt-4 space-y-3"></div>
+                    <p id="compliancePopupEmpty" class="hidden text-sm text-slate-400 py-4">No scheduled compliance deadlines in the next 7 days.</p>
+                    <div class="flex items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-800">
+                        <a href="#quick-links" id="compliancePopupCalendar" class="text-xs font-bold text-emerald-300 hover:text-white">View compliance calendar <i class="fa-solid fa-arrow-right ml-1"></i></a>
+                        <button type="button" id="compliancePopupDismiss" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</body>
 </html>
