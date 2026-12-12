@@ -627,8 +627,9 @@
           <div class="text-xs text-slate-500 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Preview layout · Feed connection not enabled yet</div>
         </div>
         <div class="bg-brand-cardbg border border-slate-700 rounded-2xl p-2 inline-flex gap-2 mb-6" role="tablist" aria-label="Income Tax update categories">
-          <button type="button" class="rss-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-green text-white shadow-lg" data-feed-tab="circulars" role="tab" aria-selected="true"> <i class="fa-solid fa-file-lines mr-2"></i>Circulars</button>
-          <button type="button" class="rss-tab px-5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800" data-feed-tab="notifications" role="tab" aria-selected="false"><i class="fa-solid fa-bell mr-2"></i>Notifications</button>
+          <button type="button" class="rss-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-green text-white shadow-lg" data-feed-tab="circulars" role="tab" aria-selected="true"><i class="fa-solid fa-file-lines mr-2"></i>IT Circulars</button>
+          <button type="button" class="rss-tab px-5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800" data-feed-tab="notifications" role="tab" aria-selected="false"><i class="fa-solid fa-bell mr-2"></i>IT Notifications</button>
+          <button type="button" class="rss-tab px-5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800" data-feed-tab="gst" role="tab" aria-selected="false"><i class="fa-solid fa-receipt mr-2"></i>GST Updates</button>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="lg:col-span-2 space-y-3" id="rss-preview-circulars" role="tabpanel">
@@ -651,6 +652,7 @@
             <div class="mt-5 space-y-3">
               <a class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700 text-sm text-slate-200 hover:border-emerald-700" href="https://wm.incometaxindia.gov.in/circular-rss-feed/-/asset_publisher/bxhj/rss" target="_blank" rel="noopener noreferrer"><span><i class="fa-solid fa-rss text-emerald-400 mr-2"></i>Circulars RSS feed</span><i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500"></i></a>
               <a class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700 text-sm text-slate-200 hover:border-emerald-700" href="https://wm.incometaxindia.gov.in/notification-rss-feed/-/asset_publisher/bxhj/rss" target="_blank" rel="noopener noreferrer"><span><i class="fa-solid fa-rss text-emerald-400 mr-2"></i>Notifications RSS feed</span><i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500"></i></a>
+              <a class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-700 text-sm text-slate-200 hover:border-emerald-700" href="https://www.gst.gov.in/newsandupdates" target="_blank" rel="noopener noreferrer"><span><i class="fa-solid fa-arrow-up-right-from-square text-blue-400 mr-2"></i>GST News &amp; Updates</span><i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500"></i></a>
             </div>
             <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">For reference only. Always verify applicability and the full text on the official Income Tax Department website.</p>
           </div>
@@ -1271,11 +1273,14 @@
                     item.classList.toggle('text-slate-300', !active);
                     item.classList.toggle('hover:bg-slate-800', !active);
                 });
-                const isCircular = tab.dataset.feedTab === 'circulars';
+                const selected = tab.dataset.feedTab;
                 const panel = document.getElementById('rss-preview-circulars');
-                panel.innerHTML = isCircular
-                  ? '<article class="bg-brand-cardbg/80 border border-slate-700 rounded-2xl p-5"><span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300 bg-emerald-950/70 border border-emerald-900 px-2.5 py-1 rounded-md">Circulars</span><h3 class="text-white font-bold text-lg mt-3">Circular entries from the official RSS feed</h3><p class="text-sm text-slate-400 mt-2">Actual circular titles, publication dates, summaries (if supplied) and official document links will be displayed here.</p></article>'
-                  : '<article class="bg-brand-cardbg/80 border border-slate-700 rounded-2xl p-5"><span class="text-[10px] uppercase tracking-wider font-extrabold text-blue-300 bg-blue-950/70 border border-blue-900 px-2.5 py-1 rounded-md">Notifications</span><h3 class="text-white font-bold text-lg mt-3">Notification entries from the official RSS feed</h3><p class="text-sm text-slate-400 mt-2">Actual notification titles, publication dates, summaries (if supplied) and official document links will be displayed here.</p></article>';
+                const content = {
+                  circulars: ['IT Circulars','Circular entries from the official Income Tax RSS feed','Actual circular titles, publication dates, summaries (if supplied) and official document links will be displayed here.','emerald'],
+                  notifications: ['IT Notifications','Notification entries from the official Income Tax RSS feed','Actual notification titles, publication dates, summaries (if supplied) and official document links will be displayed here.','blue'],
+                  gst: ['GST News & Updates','Updates published on the official GST Portal','GST advisories, FAQs, manuals and other portal updates will be displayed here, with publication dates and links to the original GST Portal entries.','blue']
+                }[selected];
+                panel.innerHTML = '<article class="bg-brand-cardbg/80 border border-slate-700 rounded-2xl p-5"><span class="text-[10px] uppercase tracking-wider font-extrabold text-'+content[3]+'-300 bg-'+content[3]+'-950/70 border border-'+content[3]+'-900 px-2.5 py-1 rounded-md">'+content[0]+'</span><h3 class="text-white font-bold text-lg mt-3">'+content[1]+'</h3><p class="text-sm text-slate-400 mt-2">'+content[2]+'</p>'+(selected === 'gst' ? '<a class="inline-flex mt-4 text-sm font-bold text-emerald-300 hover:text-emerald-200" href="https://www.gst.gov.in/newsandupdates" target="_blank" rel="noopener noreferrer">Open official GST News &amp; Updates <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i></a>' : '')+'</article>';
             });
         });
 
